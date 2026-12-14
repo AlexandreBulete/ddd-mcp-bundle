@@ -1,0 +1,45 @@
+# An adapter bundle: no Domain nor Application of its own. The rule kept is
+# that the tools' toolbox (Tool) and the tools (Mcp) never reach into the
+# bundle's wiring.
+deptrac:
+    paths:
+        - ./src
+
+    layers:
+        -   name: Tool
+            collectors:
+                -   type: classLike
+                    value: ^AlexandreBulete\\DddMcpBundle\\Tool\\.*
+
+        -   name: Mcp
+            collectors:
+                -   type: classLike
+                    value: ^AlexandreBulete\\DddMcpBundle\\Mcp\\.*
+
+        -   name: Wiring
+            collectors:
+                -   type: classLike
+                    value: ^AlexandreBulete\\DddMcpBundle\\(DddMcpBundle|DependencyInjection\\.*)$
+
+        -   name: Vendor
+            collectors:
+                -   type: bool
+                    must:
+                        -   type: classLike
+                            value: .*
+                    must_not:
+                        -   type: php_internal
+                            value: .*
+                        -   type: classLike
+                            value: ^AlexandreBulete\\DddMcpBundle\\.*
+
+    ruleset:
+        Tool:
+            - Vendor
+        Mcp:
+            - Tool
+            - Vendor
+        Wiring:
+            - Tool
+            - Mcp
+            - Vendor
