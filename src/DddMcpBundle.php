@@ -78,11 +78,18 @@ final class DddMcpBundle extends AbstractBundle
         $config = self::rawConfig($builder);
         $path = '/' . trim($config['path'], '/');
 
+        $server = [
+            'description' => $config['description'],
+            'registry' => self::registry($config['tools']),
+        ];
+        // An application that sets its own registry (symfony/mcp-bundle's
+        // recipe writes '*') keeps it: Symfony refuses '*' next to a list.
+        if (self::applicationSetsRegistry($builder)) {
+            unset($server['registry']);
+        }
         $builder->prependExtensionConfig('mcp', [
             'servers' => [
-                'default' => [
-                    'description' => $config['description'],
-                    'registry' => self::registry($config['tools']),
+                'default' => $server + [
                     'http' => [
                         'path' => $path,
                         // The host check guards unauthenticated servers on
@@ -103,6 +110,18 @@ final class DddMcpBundle extends AbstractBundle
         $builder->prependExtensionConfig('framework', [
             'cache' => ['pools' => ['ddd_mcp.sessions' => ['adapter' => 'cache.adapter.doctrine_dbal']]],
         ]);
+    }
+
+    private static function applicationSetsRegistry(ContainerBuilder $builder): bool
+    {
+        foreach ($builder->getExtensionConfig('mcp') as $part) {
+            if (\is_array($part) && \is_array($part['servers'] ?? null) && \is_array($part['servers']['default'] ?? null)
+                && \array_key_exists('registry', $part['servers']['default'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

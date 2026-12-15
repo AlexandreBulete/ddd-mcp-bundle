@@ -44,6 +44,11 @@ mcp:
     type: mcp
 ```
 
+The bundle declares the server's registry: the tools of the installed
+packages and `ddd_mcp.tools`. An application that sets one itself under
+`mcp.servers.default.registry` (symfony/mcp-bundle's recipe writes `'*'`)
+keeps its own.
+
 Sessions are kept in the database (a `cache.adapter.doctrine_dbal` pool) and
 serialized by the lock factory: the server works across several pods as long
 as `framework.lock` is shared (e.g. `postgresql+advisory://…`), not `flock`.
